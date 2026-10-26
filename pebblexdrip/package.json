@@ -16,6 +16,9 @@
       "chalk",
       "diorite"
     ],
+    "capabilities": [
+      "configurable"
+    ],
     "watchapp": {
       "watchface": false
     },
@@ -28,7 +31,8 @@
       "HISTORY",
       "ERR",
       "SNOOZE",
-      "SNOOZED"
+      "SNOOZED",
+      "UNITS"
     ],
     "resources": {
       "media": [

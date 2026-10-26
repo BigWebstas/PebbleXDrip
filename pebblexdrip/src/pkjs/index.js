@@ -15,6 +15,13 @@ var DIRECTION_TREND = {
   FortyFiveDown: 5, SingleDown: 6, DoubleDown: 7
 };
 
+// Display unit, chosen on the settings page. Data stays mg/dL on the wire; the watch converts.
+var UNITS_KEY = 'units';
+function getUnits() {
+  try { return localStorage.getItem(UNITS_KEY) === 'mmol' ? 'mmol' : 'mgdl'; }
+  catch (e) { return 'mgdl'; }
+}
+
 function clampByte(n) {
   n = Math.round(n / 2);          // 0..510 mg/dL -> one byte, 2 mg/dL resolution
   if (n < 0) n = 0;
@@ -92,6 +99,7 @@ function fetchBG(snoozeMin) {
 
     console.log('xdrip: sgv=' + sgv + ' delta=' + delta + ' trend=' + trend +
                 ' age=' + age + ' hist=' + hist.length);
+    msg.UNITS = getUnits() === 'mmol' ? 1 : 0;
     msg.SGV = sgv;
     msg.DELTA = delta;
     msg.TREND = trend;
@@ -118,4 +126,27 @@ Pebble.addEventListener('ready', function () { fetchBG(0); });
 Pebble.addEventListener('appmessage', function (e) {
   var mins = (e.payload && parseInt(e.payload.SNOOZE, 10)) || 0;
   fetchBG(mins > 0 ? mins : 0);
+});
+
+// Settings page (opened from the app's gear in the Pebble phone app). Self-contained
+// data: URL so there is nothing to host; the choice comes back in the close URL.
+Pebble.addEventListener('showConfiguration', function () {
+  var cur = getUnits();
+  var html = '<!DOCTYPE html><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<body style="font-family:sans-serif;margin:24px"><h2>xDrip CGM</h2>' +
+    '<p>Glucose units</p>' +
+    '<label><input type="radio" name="u" value="mgdl"' + (cur === 'mgdl' ? ' checked' : '') + '> mg/dL</label><br>' +
+    '<label><input type="radio" name="u" value="mmol"' + (cur === 'mmol' ? ' checked' : '') + '> mmol/L</label><br><br>' +
+    '<button style="font-size:1.2em" onclick="location.href=\'pebblejs://close#\'+' +
+    'encodeURIComponent(JSON.stringify({units:document.querySelector(\'input:checked\').value}))">Save</button>';
+  Pebble.openURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+});
+
+Pebble.addEventListener('webviewclosed', function (e) {
+  if (!e.response) { return; }
+  try {
+    var units = JSON.parse(decodeURIComponent(e.response)).units;
+    localStorage.setItem(UNITS_KEY, units === 'mmol' ? 'mmol' : 'mgdl');
+  } catch (err) { return; }
+  fetchBG(0);
 });

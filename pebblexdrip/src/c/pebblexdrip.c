@@ -26,6 +26,7 @@ static int   s_age = 0;          // seconds old, as reported by the phone
 static time_t s_last_rx = 0;     // when we received it
 static int   s_err = 0;          // last error code, 0 = none
 static bool  s_have_data = false;
+static bool  s_mmol = false;     // display unit; all stored values stay mg/dL
 
 static uint8_t s_hist[24];       // oldest-first, each byte = mg/dL / 2
 static int   s_hist_count = 0;
@@ -78,6 +79,22 @@ static int effective_age(void) {
 
 static bool is_stale(void) {
   return !s_have_data || effective_age() > 720;   // > 12 min
+}
+
+// mg/dL -> mmol/L in tenths, rounded half away from zero.
+static int mg_to_tenths(int mg) {
+  return (mg * 10 + (mg < 0 ? -9 : 9)) / 18;
+}
+
+// Format a mg/dL value in the chosen unit; `with_sign` forces a leading +/-.
+static void format_glucose(char *buf, size_t size, int mg, bool with_sign) {
+  if (s_mmol) {
+    int t = mg_to_tenths(mg);
+    const char *sign = t < 0 ? "-" : (with_sign ? "+" : "");
+    snprintf(buf, size, "%s%d.%d", sign, abs(t) / 10, abs(t) % 10);
+  } else {
+    snprintf(buf, size, with_sign ? "%+d" : "%d", mg);
+  }
 }
 
 static GColor sgv_color(int sgv) {
@@ -184,7 +201,7 @@ static void canvas_update(Layer *layer, GContext *ctx) {
   } else if (s_sgv <= 0) {
     strncpy(buf, "...", sizeof(buf));
   } else {
-    snprintf(buf, sizeof(buf), "%d", s_sgv);
+    format_glucose(buf, sizeof(buf), s_sgv, false);
   }
   if (is_stale() && s_have_data) col = PBL_IF_COLOR_ELSE(GColorLightGray, GColorWhite);
 
@@ -219,7 +236,9 @@ static void canvas_update(Layer *layer, GContext *ctx) {
     if (mins <= 0)        strncpy(agebuf, "now", sizeof(agebuf));
     else if (mins > 99)   strncpy(agebuf, ">99m", sizeof(agebuf));
     else                  snprintf(agebuf, sizeof(agebuf), "%dm", mins);
-    snprintf(line, sizeof(line), "%+d   %s", s_delta, agebuf);
+    char deltabuf[12];
+    format_glucose(deltabuf, sizeof(deltabuf), s_delta, true);
+    snprintf(line, sizeof(line), "%s   %s", deltabuf, agebuf);
   }
   graphics_context_set_text_color(ctx, line_col);
   graphics_draw_text(ctx, line, fonts_get_system_font(FONT_KEY_GOTHIC_28_BOLD),
@@ -250,6 +269,7 @@ static void inbox_received(DictionaryIterator *iter, void *context) {
       memcpy(s_hist, t->value->data, n);
       s_hist_count = n;
     }
+    if ((t = dict_find(iter, MESSAGE_KEY_UNITS))) s_mmol = (t->value->int32 == 1);
     s_err = 0;
     s_have_data = true;
     s_last_rx = time(NULL);
