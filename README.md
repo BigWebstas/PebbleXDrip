@@ -11,7 +11,7 @@ watchface and still get a glucose glance on demand.
 Download the `.pbw` from [Releases](../../releases) and open it with the
 Pebble app, or:
 
-    pebble install --phone <phone-ip> pebblexdrip-1.0.0.pbw
+    pebble install --phone <phone-ip> pebblexdrip-1.2.0.pbw
 
 Then:
 
