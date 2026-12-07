@@ -43,6 +43,74 @@
           "menuIcon": true
         }
       ]
+    },
+    "usesPermissions": [
+      {
+        "name": "LocalNetwork",
+        "reason": "To read glucose from xDrip+ on this phone and snooze its alerts",
+        "required": true
+      }
+    ],
+    "plugin": {
+      "description": "Current blood glucose (BG, CGM) reading from xDrip+, and snoozing xDrip+ glucose alerts.",
+      "script": "src/plugin/index.js",
+      "sources": [
+        {
+          "category": "health",
+          "items": [
+            "glucose"
+          ],
+          "properties": {
+            "value": [
+              "numericValue",
+              "shortText"
+            ],
+            "delta": [
+              "numericValue",
+              "shortText"
+            ],
+            "trend": [
+              "shortText"
+            ],
+            "status": [
+              "shortText",
+              "longText"
+            ],
+            "updated": [
+              "timestamp"
+            ]
+          },
+          "suggestedRefreshIntervalSec": 60
+        }
+      ],
+      "actions": [
+        {
+          "name": "get_glucose",
+          "description": "Get the current blood glucose reading from xDrip+, with trend, change and age. Use whenever the user asks about their glucose, blood sugar or BG.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          },
+          "targets": [
+            "health/glucose"
+          ]
+        },
+        {
+          "name": "snooze_alerts",
+          "description": "Snooze (silence) all xDrip+ glucose alerts for a number of minutes. Only use when the user explicitly asks to snooze or silence glucose alerts.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "minutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 720,
+                "description": "How long to snooze, in minutes. Defaults to 30."
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

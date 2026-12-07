@@ -133,11 +133,12 @@ Pebble.addEventListener('appmessage', function (e) {
 Pebble.addEventListener('showConfiguration', function () {
   var cur = getUnits();
   var html = '<!DOCTYPE html><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<body style="font-family:sans-serif;margin:24px"><h2>xDrip CGM</h2>' +
+    '<meta name="color-scheme" content="dark">' +
+    '<body style="font-family:sans-serif;margin:0;padding:24px;background:#121212;color:#fff"><h2>xDrip CGM</h2>' +
     '<p>Glucose units</p>' +
     '<label><input type="radio" name="u" value="mgdl"' + (cur === 'mgdl' ? ' checked' : '') + '> mg/dL</label><br>' +
     '<label><input type="radio" name="u" value="mmol"' + (cur === 'mmol' ? ' checked' : '') + '> mmol/L</label><br><br>' +
-    '<button style="font-size:1.2em" onclick="location.href=\'pebblejs://close#\'+' +
+    '<button style="font-size:1.2em;padding:8px 24px;background:#333;color:#fff;border:1px solid #777;border-radius:6px" onclick="location.href=\'pebblejs://close#\'+' +
     'encodeURIComponent(JSON.stringify({units:document.querySelector(\'input:checked\').value}))">Save</button>';
   Pebble.openURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
 });

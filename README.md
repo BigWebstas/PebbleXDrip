@@ -19,6 +19,26 @@ Then:
 2. **Pebble app** → your watch → Quick Launch → bind a button to
    **xDrip CGM**. Long-press it from any watchface to open the app.
 
+## Index agent plugin
+
+The same `.pbw` is also a plugin for the Pebble mobile app (2.0 or later), so
+the Index agent can use xDrip+ data:
+
+- **"What's my glucose?"** — reading, trend, change and age. A reading older
+  than 12 minutes is flagged as stale.
+- **"Snooze my glucose alerts for an hour"** — 1 to 720 minutes, 30 if you
+  give no length.
+- **Data source** `health/glucose` — `value`, `delta`, `trend`, `status`,
+  `updated`, readable by Index and by watchfaces that use plugins.
+
+Allow the **Local Network** permission when the Pebble app asks; both the
+plugin and the watch app need it to reach xDrip+. Units follow the app's
+settings.
+
+The snooze runs without a confirmation step, so a misheard request can silence
+alerts. If you would rather confirm each one, add
+`"requiresConfirmation": true` to `snooze_alerts` in `pebblexdrip/package.json`.
+
 ## How it works
 
 ```
@@ -46,8 +66,10 @@ watchface, so that covers passive glances.
 
 ## Build from source
 
+Needs Pebble SDK 4.44 or later.
+
     cd pebblexdrip
     pebble build
     pebble install --phone <phone-ip>
 
-Targets: basalt, chalk, diorite. Units: mg/dL.
+Targets: basalt, chalk, diorite. Units: mg/dL or mmol/L.
